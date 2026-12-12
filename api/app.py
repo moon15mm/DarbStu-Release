@@ -61,6 +61,12 @@ except Exception as _e:                      # pragma: no cover
     _teacher_tools_router = None
     print(f"[APP] دفتر المتابعة غير متاح: {_e}")
 
+try:
+    from api.madrasati_routes import router as _madrasati_router
+except Exception as _e:                      # pragma: no cover
+    _madrasati_router = None
+    print(f"[APP] ترحيل مدرستي غير متاح: {_e}")
+
 app.include_router(_mobile_router)
 app.include_router(_misc_router)
 app.include_router(_web_router)
@@ -71,6 +77,8 @@ app.include_router(_attendance_router)
 app.include_router(_schedule_router)
 if _teacher_tools_router is not None:
     app.include_router(_teacher_tools_router)
+if _madrasati_router is not None:
+    app.include_router(_madrasati_router)
 
 # ── خدمة الملفات الثابتة ──
 # لا يُخدَم مجلد data كاملاً: فهو يحوي config.json (وفيه cloud_token وأرقام

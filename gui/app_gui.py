@@ -36,6 +36,7 @@ from gui.tabs.cloud_tab        import CloudTabMixin
 from gui.tabs.tardiness_msg_tab import TardinessMessagesTabMixin
 from gui.tabs.alerts_tab       import AlertsTabMixin
 from gui.tabs.noor_tab         import NoorTabMixin
+from gui.tabs.madrasati_tab    import MadrasatiTabMixin
 from gui.tabs.counselor_tab    import CounselorTabMixin
 from gui.tabs.permissions_tab  import PermissionsTabMixin
 from gui.tabs.term_report_tab  import TermReportTabMixin
@@ -142,6 +143,7 @@ class AppGUI(
     TardinessMessagesTabMixin,
     AlertsTabMixin,
     NoorTabMixin,
+    MadrasatiTabMixin,
     CounselorTabMixin,
     PermissionsTabMixin,
     TermReportTabMixin,
@@ -219,6 +221,7 @@ class AppGUI(
             "تحليل النتائج":        "_build_grade_analysis_tab",
             "تحليل الطالب":         "_build_student_analysis_tab",
             "تصدير نور":            "_build_noor_export_tab",
+            "ترحيل مدرستي":         "_build_madrasati_sync_tab",
             "الإشعارات الذكية":     "_build_alerts_tab",
             "إرسال رسائل الغياب":   "_build_messages_tab",
             "رسائل التأخر":         "_build_tardiness_messages_tab",
@@ -257,7 +260,7 @@ class AppGUI(
                 "زيارات أولياء الأمور"] if _vis(t)]),
             ("⬤  السجلات", [t for t in [
                 "السجلات / التصدير","إدارة الغياب",
-                "التقارير / الطباعة","تقرير الفصل","نشر النتائج","تحليل النتائج","تحليل الطالب","تصدير نور","الإشعارات الذكية"] if _vis(t)]),
+                "التقارير / الطباعة","تقرير الفصل","نشر النتائج","تحليل النتائج","تحليل الطالب","تصدير نور","ترحيل مدرستي","الإشعارات الذكية"] if _vis(t)]),
             ("⬤  الرسائل", [t for t in [
                 "إرسال رسائل الغياب","رسائل التأخر",
                 "التعاميم والنشرات",
