@@ -2766,9 +2766,11 @@ def _web_dashboard_html(username: str, role: str, allowed_tabs) -> str:
             ("الطلاب المستثنون",    "exempted_students",    "fas fa-user-slash"),
             ("نشر النتائج",         "results",              "fas fa-medal"),
             ("تصدير نور",           "noor_export",          "fas fa-cloud-upload-alt"),
+            ("ترحيل مدرستي",        "madrasati_sync",       "fas fa-graduation-cap"),
         ]),
         ("أدوات المعلم", [
             ("دفتر المتابعة",       "teacher_gradebook",    "fas fa-table"),
+            ("حساب مدرستي",         "madrasati_my_account", "fas fa-key"),
             ("تحويل طالب",          "referral_teacher",     "fas fa-clipboard-list"),
             ("نماذج المعلم",        "teacher_forms",        "fas fa-file-contract"),
             ("تحليل النتائج",       "grade_analysis",       "fas fa-chart-bar"),
@@ -4295,6 +4297,76 @@ def _web_dashboard_html(username: str, role: str, allowed_tabs) -> str:
   </div>
 </div>
 
+<div id="tab-madrasati_sync">
+  <h2 class="pt"><i class="fas fa-graduation-cap"></i> الترحيل الآلي إلى منصة مدرستي</h2>
+  <div class="section">
+    <div class="fg2">
+      <div class="fg"><label class="fl">التاريخ</label><input type="date" id="mad-date"></div>
+      <div class="fg"><label class="fl">الحصة</label>
+        <select id="mad-period">
+          <option value="1">الحصة الأولى</option>
+          <option value="2">الحصة الثانية</option>
+          <option value="3">الحصة الثالثة</option>
+          <option value="4">الحصة الرابعة</option>
+          <option value="5">الحصة الخامسة</option>
+          <option value="6">الحصة السادسة</option>
+          <option value="7">الحصة السابعة</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin:10px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <strong style="font-size:13px">حالة الغياب:</strong>
+      <label style="cursor:pointer"><input type="radio" name="mad-excuse" value="excused" checked> بعذر (الافتراضي)</label>
+      <label style="cursor:pointer"><input type="radio" name="mad-excuse" value="unexcused"> بدون عذر</label>
+      <label style="cursor:pointer"><input type="radio" name="mad-excuse" value="auto"> حسب سجل الأعذار في درب الطلاب</label>
+    </div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:10px">
+      المصدر الأساسي: الغياب الصباحي أو البصمة (وإدخال المعلم كبديل). الأصل: الجميع حاضر والترحيل للغائبين فقط.
+    </div>
+    <div class="bg-btn" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn bp4" onclick="madrasatiPreview()"><i class="fas fa-search"></i> معاينة الحصة</button>
+      <button class="btn bp1" onclick="madrasatiRun(null)"><i class="fas fa-paper-plane"></i> ترحيل غياب الحصة إلى مدرستي</button>
+      <button class="btn bp3" onclick="madrasatiRetryFailed()"><i class="fas fa-redo"></i> إعادة المحاولة للفاشلين</button>
+    </div>
+    <div id="mad-st" style="margin-top:10px"></div>
+    <div class="tw" style="margin-top:12px">
+      <table>
+        <thead><tr><th>المعلم</th><th>الفصل</th><th>الغائبون</th><th>المصدر</th><th>حساب مدرستي</th><th>نتيجة الترحيل</th></tr></thead>
+        <tbody id="mad-table"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="section">
+    <div class="st">ربط حساب معلم في مدرستي (مرة واحدة)</div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">اسم المعلم</label><select id="mad-tch-sel"></select></div>
+      <div class="fg"><label class="fl">إيميل مدرستي</label><input type="email" id="mad-tch-email" placeholder="example@moe.edu.sa"></div>
+      <div class="fg"><label class="fl">كلمة المرور</label><input type="password" id="mad-tch-pw" placeholder="••••••••"></div>
+    </div>
+    <button class="btn bp1" onclick="madrasatiSaveTeacher()">💾 حفظ بيانات المعلم (مشفّرة)</button>
+    <div id="mad-acc-st" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<div id="tab-madrasati_my_account">
+  <h2 class="pt"><i class="fas fa-key"></i> ربط حساب منصة مدرستي</h2>
+  <div class="section">
+    <p style="font-size:13px;color:#475569;margin-bottom:12px">
+      أدخل بيانات دخولك لمنصة مدرستي مرة واحدة فقط؛ تُشفّر محلياً على جهاز المدرسة لتتولى المدرسة رصد غياب حصصك نيابةً عنك.
+    </p>
+    <div id="mad-my-info" style="margin-bottom:12px"></div>
+    <div class="fg2">
+      <div class="fg"><label class="fl">إيميل مدرستي</label><input type="email" id="mad-my-email" placeholder="example@moe.edu.sa"></div>
+      <div class="fg"><label class="fl">كلمة المرور</label><input type="password" id="mad-my-pw" placeholder="••••••••"></div>
+    </div>
+    <div class="bg-btn" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn bp1" onclick="madrasatiSaveMyAccount()">💾 حفظ وربط الحساب</button>
+      <button class="btn bp4" onclick="madrasatiTestMyAccount()">🔐 اختبار الدخول وحفظ الجلسة</button>
+    </div>
+    <div id="mad-my-st" style="margin-top:10px"></div>
+  </div>
+</div>
+
 <div id="tab-results">
   <h2 class="pt"><i class="fas fa-medal"></i> نشر نتائج الطلاب</h2>
   <div class="it">
@@ -5555,6 +5627,8 @@ function showTab(key){
     'phones':function(){loadStudents();fillSel('ph-cls');},
     'parent_calls_board':pcbInit,
     'noor_export':function(){fillSel('noor-cls');},
+    'madrasati_sync':madrasatiInit,
+    'madrasati_my_account':madrasatiMyInit,
     'results':function(){},
     'counselor':function(){fillSel('co-cls');fillSel('coa-cls');loadCoSessions();loadCounselorList();},
     'circulars': loadCirculars,
@@ -6827,8 +6901,8 @@ var _US_ALL_TABS = [
   'تحليل طالب','أكثر الطلاب غياباً','تقرير الرسائل','الإشعارات الذكية','إرسال رسائل الغياب',
   'إرسال رسائل التأخر','روابط بوابة أولياء الأمور','التعاميم والنشرات','قصص المدرسة',
   'تعزيز الحضور الأسبوعي','لوحة الصدارة (النقاط)','إدارة الطلاب','إدارة المعلمين','إدارة الإداريين','إضافة طالب',
-  'إدارة الفصول','إدارة الجوالات','الطلاب المستثنون','نشر النتائج','تصدير نور',
-  'زيارات أولياء الأمور','تحويل طالب','نماذج المعلم','تحليل النتائج',
+  'إدارة الفصول','إدارة الجوالات','الطلاب المستثنون','نشر النتائج','تصدير نور','ترحيل مدرستي',
+  'زيارات أولياء الأمور','تحويل طالب','نماذج المعلم','حساب مدرستي','تحليل النتائج',
   'إعدادات المدرسة','المستخدمون','النسخ الاحتياطية','شواهد الأداء'
 ];
 var _US_ROLE_DEFAULTS = {
@@ -6838,7 +6912,7 @@ var _US_ROLE_DEFAULTS = {
           'تحليل طالب','أكثر الطلاب غياباً','تقرير الرسائل','الإشعارات الذكية','إرسال رسائل الغياب',
           'إرسال رسائل التأخر','روابط بوابة أولياء الأمور','التعاميم والنشرات','قصص المدرسة',
           'تعزيز الحضور الأسبوعي','لوحة الصدارة (النقاط)','إدارة الطلاب','إدارة المعلمين','إدارة الإداريين','إضافة طالب',
-          'إدارة الفصول','إدارة الجوالات','الطلاب المستثنون','نشر النتائج','تصدير نور',
+          'إدارة الفصول','إدارة الجوالات','الطلاب المستثنون','نشر النتائج','تصدير نور','ترحيل مدرستي',
           'زيارات أولياء الأمور'],
   staff:['لوحة المراقبة','المراقبة الحية','روابط الفصول','تسجيل الغياب','تسجيل التأخر',
          'طلب استئذان','سجل الغياب','سجل التأخر','الأعذار','الاستئذان','التعاميم والنشرات',
@@ -6849,7 +6923,7 @@ var _US_ROLE_DEFAULTS = {
              'التعاميم والنشرات','قصص المدرسة','تعزيز الحضور الأسبوعي','لوحة الصدارة (النقاط)',
              'زيارات أولياء الأمور'],
   activity_leader:['لوحة المراقبة','التعاميم والنشرات','قصص المدرسة','لوحة الصدارة (النقاط)','تحليل طالب','نماذج المعلم'],
-  teacher:['لوحة المراقبة','تحويل طالب','نماذج المعلم','تحليل النتائج','التعاميم والنشرات','لوحة الصدارة (النقاط)','تحليل طالب'],
+  teacher:['لوحة المراقبة','تحويل طالب','نماذج المعلم','حساب مدرستي','تحليل النتائج','التعاميم والنشرات','لوحة الصدارة (النقاط)','تحليل طالب'],
   lab:['لوحة المراقبة','نماذج المعلم','التعاميم والنشرات','لوحة الصدارة (النقاط)','تحليل طالب','شواهد الأداء'],
   guard:['لوحة المراقبة','تسجيل التأخر','المراقبة الحية','لوحة الصدارة (النقاط)','تحليل طالب']
 };
@@ -9592,6 +9666,140 @@ async function saveNoorCfg(){
       body:JSON.stringify({auto_export:auto,export_time:time})});
     var d=await r.json();ss('noor-st',d.ok?'✅ تم حفظ إعدادات نور':'❌ '+(d.msg||'خطأ'),d.ok?'ok':'er');
   }catch(e){ss('noor-st','❌ خطأ في الاتصال','er');}
+}
+
+/* ── MADRASATI SYNC ── */
+var _madFailed = [];
+var _madPollTimer = null;
+function _madExcuse(){
+  var el=document.querySelector('input[name="mad-excuse"]:checked');
+  return el ? el.value : 'excused';
+}
+async function madrasatiInit(){
+  var dEl=document.getElementById('mad-date');
+  if(dEl && !dEl.value) dEl.value=today;
+  try{
+    var r=await fetch('/web/api/teachers');
+    var d=await r.json();
+    var sel=document.getElementById('mad-tch-sel');
+    if(sel && Array.isArray(d.teachers||d.rows||d)){
+      var list=d.teachers||d.rows||d;
+      sel.innerHTML='<option value="">-- اختر المعلم --</option>'+list.map(function(t){
+        var n=t['اسم المعلم']||t.full_name||t.name||'';
+        return n ? '<option value="'+n.replace(/"/g,'&quot;')+'">'+n+'</option>' : '';
+      }).join('');
+    }
+  }catch(e){}
+  madrasatiPreview();
+}
+async function madrasatiPreview(){
+  var date=(document.getElementById('mad-date').value||today);
+  var period=document.getElementById('mad-period').value||1;
+  var excuse=_madExcuse();
+  try{
+    var r=await fetch('/web/api/madrasati/preview?period='+period+'&date='+encodeURIComponent(date)+'&excuse_mode='+excuse);
+    var d=await r.json();
+    var tb=document.getElementById('mad-table');
+    if(!d.ok){ss('mad-st','❌ '+(d.msg||'تعذرت المعاينة'),'er');return;}
+    var items=d.items||[];
+    ss('mad-st','الحصة '+d.period_name+' ('+d.date+'): '+items.length+' حصة مجدولة','ok');
+    tb.innerHTML=items.map(function(it){
+      var acc=it.session_valid?'✅ مربوط (جلسة جاهزة)':(it.has_account?'🔑 مربوط':'⛔ غير مربوط');
+      var srcs={}; (it.absentees||[]).forEach(function(a){srcs[a.source]=1;});
+      var srcTxt=(srcs.biometric||srcs.morning)?'بصمة / صباحي':(srcs.teacher_period?'إدخال المعلم':'لا يوجد غياب');
+      return '<tr data-t="'+it.teacher_name.replace(/"/g,'&quot;')+'" data-c="'+it.class_name.replace(/"/g,'&quot;')+'">'
+        +'<td>'+it.teacher_name+'</td><td>'+it.class_name+'</td><td>'+it.absent_count+'</td>'
+        +'<td>'+srcTxt+'</td><td>'+acc+'</td><td class="mad-res">جاهز</td></tr>';
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748b">لا توجد حصص مجدولة لهذه الحصة</td></tr>';
+  }catch(e){ss('mad-st','❌ خطأ في الاتصال','er');}
+}
+async function madrasatiRun(onlyTeachers){
+  var date=(document.getElementById('mad-date').value||today);
+  var period=parseInt(document.getElementById('mad-period').value||1,10);
+  var excuse=_madExcuse();
+  await madrasatiPreview();
+  try{
+    var r=await fetch('/web/api/madrasati/sync-period',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({period:period,date:date,excuse_mode:excuse,only_teachers:onlyTeachers||null})});
+    var d=await r.json();
+    if(!d.ok){ss('mad-st','❌ '+(d.msg||'فشل بدء الترحيل'),'er');return;}
+    ss('mad-st','⏳ جارٍ الترحيل إلى مدرستي...','ok');
+    if(_madPollTimer) clearInterval(_madPollTimer);
+    _madPollTimer=setInterval(function(){ _madPollJob(d.job_id); }, 1500);
+  }catch(e){ss('mad-st','❌ خطأ في الاتصال','er');}
+}
+async function _madPollJob(jobId){
+  try{
+    var r=await fetch('/web/api/madrasati/job/'+jobId);
+    var st=await r.json();
+    if(!st.ok) return;
+    var map={};
+    _madFailed=[];
+    (st.results||[]).forEach(function(res){
+      map[res.teacher_name+'||'+res.class_name]=res;
+      if(res.status!=='success' && res.status!=='no_account') _madFailed.push(res.teacher_name);
+    });
+    document.querySelectorAll('#mad-table tr').forEach(function(tr){
+      var res=map[tr.getAttribute('data-t')+'||'+tr.getAttribute('data-c')];
+      if(res){
+        var icon=res.status==='success'?'✅':(res.status==='no_account'?'⛔':'❌');
+        var cell=tr.querySelector('.mad-res');
+        if(cell) cell.textContent=icon+' '+(res.detail||res.status);
+      }
+    });
+    ss('mad-st','التقدم: '+(st.done||0)+' / '+(st.total||0)+(st.running?' — جارٍ التنفيذ...':' — ✅ اكتمل الترحيل'), 'ok');
+    if(!st.running && _madPollTimer){ clearInterval(_madPollTimer); _madPollTimer=null; }
+  }catch(e){}
+}
+function madrasatiRetryFailed(){
+  if(!_madFailed.length){ss('mad-st','لا توجد عمليات فاشلة لإعادة المحاولة','er');return;}
+  madrasatiRun(_madFailed);
+}
+async function madrasatiSaveTeacher(){
+  var t=document.getElementById('mad-tch-sel').value;
+  var em=document.getElementById('mad-tch-email').value.trim();
+  var pw=document.getElementById('mad-tch-pw').value;
+  try{
+    var r=await fetch('/web/api/madrasati/teacher-account',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({teacher_name:t,email:em,password:pw})});
+    var d=await r.json();
+    ss('mad-acc-st',d.ok?'✅ '+d.msg:'❌ '+d.msg,d.ok?'ok':'er');
+    if(d.ok){document.getElementById('mad-tch-pw').value='';madrasatiPreview();}
+  }catch(e){ss('mad-acc-st','❌ خطأ في الاتصال','er');}
+}
+async function madrasatiMyInit(){
+  try{
+    var r=await fetch('/web/api/madrasati/my-account');
+    var d=await r.json();
+    var info=document.getElementById('mad-my-info');
+    if(d.linked){
+      document.getElementById('mad-my-email').value=d.email||'';
+      info.innerHTML='<span style="color:#166534;font-weight:bold">✅ حسابك مربوط: '+(d.email||'')+'</span>'
+        +(d.session_valid?' <span style="color:#0284c7">(الجلسة جاهزة)</span>':'');
+    }else{
+      info.innerHTML='<span style="color:#b45309">⚠️ لم يتم ربط حساب مدرستي بعد.</span>';
+    }
+  }catch(e){}
+}
+async function madrasatiSaveMyAccount(){
+  var em=document.getElementById('mad-my-email').value.trim();
+  var pw=document.getElementById('mad-my-pw').value;
+  try{
+    var r=await fetch('/web/api/madrasati/my-account',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:em,password:pw})});
+    var d=await r.json();
+    ss('mad-my-st',d.ok?'✅ '+d.msg:'❌ '+d.msg,d.ok?'ok':'er');
+    if(d.ok){document.getElementById('mad-my-pw').value='';madrasatiMyInit();}
+  }catch(e){ss('mad-my-st','❌ خطأ في الاتصال','er');}
+}
+async function madrasatiTestMyAccount(){
+  ss('mad-my-st','⏳ جارٍ اختبار الدخول لمنصة مدرستي...','ok');
+  try{
+    var r=await fetch('/web/api/madrasati/my-account/test',{method:'POST'});
+    var d=await r.json();
+    ss('mad-my-st',d.ok?'✅ '+d.msg:'❌ '+d.msg,d.ok?'ok':'er');
+    madrasatiMyInit();
+  }catch(e){ss('mad-my-st','❌ خطأ في الاتصال','er');}
 }
 
 /* ── مناداة أولياء الأمور: من في المدرسة، والمنادَون في المقدمة ── */
